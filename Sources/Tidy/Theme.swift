@@ -57,10 +57,23 @@ struct Blobs: View {
             }
         }
         .ignoresSafeArea()
-        .onAppear { withAnimation(.easeInOut(duration: 11).repeatForever(autoreverses: true)) { go = true } }
+        // Пятна плавают только пока Tidy на переднем плане: так окно почти не тратит процессор в фоне.
+        .onAppear { if NSApp.isActive { start() } }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in start() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            withTransaction(Transaction(animation: nil)) { go = false }
+        }
     }
+    func start() {
+        withTransaction(Transaction(animation: nil)) { go = false }
+        withAnimation(.easeInOut(duration: 11).repeatForever(autoreverses: true)) { go = true }
+    }
+    /// Мягкое пятно: радиальный градиент вместо размытия (blur на каждом кадре очень дорогой).
     func blob(_ c: Color, _ size: CGFloat) -> some View {
-        Circle().fill(c).frame(width: size, height: size).blur(radius: 80).opacity(cs == .dark ? 0.55 : 0.8)
+        Circle()
+            .fill(RadialGradient(colors: [c, c.opacity(0.6), c.opacity(0.22), c.opacity(0)], center: .center, startRadius: 0, endRadius: size * 0.78))
+            .frame(width: size * 1.56, height: size * 1.56)
+            .opacity(cs == .dark ? 0.55 : 0.8)
     }
 }
 
