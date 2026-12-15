@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleDisplayName</key>
+	<string>Tidy</string>
+	<key>CFBundleName</key>
+	<string>Tidy</string>
+	<key>CFBundleExecutable</key>
+	<string>Tidy</string>
+	<key>CFBundleIconFile</key>
+	<string>Tidy</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.tidy.app</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__VERSION__</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Tidy просит Finder переместить файлы в Корзину, вернуть их обратно или очистить Корзину.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Tidy ищет одинаковые и похожие снимки в медиатеке «Фото», чтобы ты мог убрать лишние копии. Фото никуда не отправляются.</string>
+</dict>
+</plist>
