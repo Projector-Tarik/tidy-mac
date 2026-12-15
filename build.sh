@@ -36,9 +36,16 @@ sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 cp Resources/Tidy.icns "$APP/Contents/Resources/Tidy.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
-# Подпись «для себя» (ad-hoc): без учётки разработчика Apple. На другом Маке один раз нужно «Открыть всё равно».
-codesign --force --deep --sign - "$APP"
-codesign --verify --deep "$APP"
+# Подпись. Если на этом Маке есть постоянный сертификат «Tidy Signing» (его создаёт ./signing-setup.sh),
+# подписываем им: тогда macOS не забывает разрешения после обновления. Иначе — ad-hoc («для себя»).
+# Учётка разработчика Apple не нужна в обоих случаях; на другом Маке один раз нужно «Открыть всё равно».
+SIGN="-"
+if security find-certificate -c "Tidy Signing" >/dev/null 2>&1; then SIGN="Tidy Signing"; fi
+if [ "$SIGN" = "-" ] && [ "${TIDY_REQUIRE_CERT:-0}" = 1 ]; then echo "  ! Нет сертификата «Tidy Signing», сначала ./signing-setup.sh"; exit 1; fi
+echo "→ Подписываю: $SIGN"
+codesign --force --deep --sign "$SIGN" "$APP"
+codesign --verify --deep --strict "$APP"
+codesign -d -r- "$APP" 2>&1 | grep designated || true
 
 ditto -c -k --keepParent "$APP" "$OUT/Tidy-$VERSION.zip"
 echo "✓ Готово: $APP  и  $OUT/Tidy-$VERSION.zip"
