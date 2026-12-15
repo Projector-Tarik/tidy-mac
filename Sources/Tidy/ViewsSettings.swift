@@ -94,6 +94,7 @@ struct SettingsView: View {
             notifyCard
             autoCard
             updateCard
+            viewCard
             aboutCard
         }
         .task {
@@ -250,6 +251,13 @@ struct SettingsView: View {
             SectionHead(title: "Обновления")
             row("Обновлять Murr автоматически", "Раз в день Murr смотрит, есть ли новая версия, скачивает её и ставит, когда закроешь программу. Тот же переключатель (солнышко и месяц) есть над разделами слева.", $m.settings.autoUpdate)
             UpdateStatus().padding(.top, 10)
+        }.card().padding(.bottom, 16)
+    }
+
+    var viewCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHead(title: "Вид")
+            row("Классическое меню", "Все разделы списком слева, как было в версии 4.0. Выключено: короткое меню из шести разделов, а «Мессенджеры», «Дубликаты фото», «Модели ИИ» и «Автозапуск» — вкладками внутри «Очистки» и «Приложений».", $m.settings.classicMenu)
         }.card().padding(.bottom, 16)
     }
 

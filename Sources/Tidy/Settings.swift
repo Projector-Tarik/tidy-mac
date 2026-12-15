@@ -28,6 +28,8 @@ struct TidySettings: Codable, Equatable {
     var autoEnabledAt: Double = 0
     // обновления
     var autoUpdate = true
+    // вид: false — короткое меню из 6 разделов с вкладками, true — классическое (все разделы списком, как в 4.0)
+    var classicMenu = false
 
     static let path = APP_DIR + "/settings.json"
 

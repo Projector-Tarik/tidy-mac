@@ -19,6 +19,17 @@ enum Section: String, CaseIterable, Identifiable {
         case .settings: return "Настройки"
         }
     }
+    /// Короткое меню: какие разделы видны слева.
+    static let compact: [Section] = [.smart, .clean, .apps, .space, .batt, .trash]
+    /// В коротком меню раздел живёт вкладкой внутри «родителя».
+    var parent: Section {
+        switch self {
+        case .clean, .messengers, .dupes, .models: return .clean
+        case .apps, .autostart: return .apps
+        default: return self
+        }
+    }
+
     var symbol: String {
         switch self {
         case .smart: return "sparkles"

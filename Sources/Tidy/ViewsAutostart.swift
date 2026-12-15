@@ -6,10 +6,14 @@ struct AutostartView: View {
     @State private var items: [StartItem]?
     @State private var busy: Set<String> = []
     @State private var showDead = false
+    var embedded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title: "Автозапуск", sub: "Что открывается вместе с Маком и работает в фоне. Выключение ничего не удаляет: включить обратно можно здесь же.")
+            if embedded {
+                Text("Что открывается вместе с Маком и работает в фоне. Выключение ничего не удаляет: включить обратно можно здесь же.")
+                    .foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true).padding(.bottom, 14)
+            } else { PageTitle(title: "Автозапуск", sub: "Что открывается вместе с Маком и работает в фоне. Выключение ничего не удаляет: включить обратно можно здесь же.") }
             if let items {
                 group("Открываются при входе", "Программы, которые сами запускаются, когда ты входишь в систему.", items.filter { $0.kind == .login })
                 group("Фоновые службы", "Помощники программ: обновления, синхронизация, значки в строке меню.", items.filter { $0.kind == .agent || $0.kind == .globalAgent })

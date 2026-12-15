@@ -6,6 +6,8 @@ import AppKit
 
 struct AppsView: View {
     @EnvironmentObject var m: AppModel
+    var withAutostart = false
+    var startTab = "left"
     @State private var tab = "left"
     @State private var sel: Set<String> = []
     @State private var open: Set<String> = []
@@ -15,8 +17,10 @@ struct AppsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(title: "Приложения", sub: "Остатки от удалённых программ нахожу сам. Ниже — установленные приложения вместе с их данными.")
-            Seg(items: [("left", "Остатки"), ("inst", "Установленные"), ("setup", "Установочные файлы")], sel: $tab)
-            if tab == "setup" {
+            Seg(items: [("left", "Остатки"), ("inst", "Установленные"), ("setup", "Установочные файлы")] + (withAutostart ? [("auto", "Автозапуск")] : []), sel: $tab)
+            if tab == "auto" {
+                AutostartView(embedded: true)
+            } else if tab == "setup" {
                 InstallersTab()
             } else if m.apps == nil || m.appsLoading {
                 Spin(text: m.appsMsg).card()
@@ -27,6 +31,7 @@ struct AppsView: View {
             }
         }
         .task { await m.loadApps() }
+        .task(id: startTab) { tab = startTab }
     }
 
     // MARK: остатки

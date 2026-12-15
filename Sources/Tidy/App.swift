@@ -120,6 +120,29 @@ struct RootView: View {
     }
 
     @ViewBuilder var page: some View {
+        if m.settings.classicMenu { classicPage } else { compactPage }
+    }
+
+    /// Короткое меню: «Очистка» и «Приложения» собирают несколько разделов во вкладки.
+    @ViewBuilder var compactPage: some View {
+        switch m.view {
+        case .clean, .messengers, .dupes, .models:
+            VStack(alignment: .leading, spacing: 0) {
+                Seg(items: [(Section.clean, "Мусор"), (.messengers, "Мессенджеры"), (.dupes, "Дубликаты фото"), (.models, "Модели ИИ")], sel: $m.view)
+                switch m.view {
+                case .messengers: MessengersView()
+                case .dupes: DupesView()
+                case .models: ModelsView()
+                default: CleanView()
+                }
+            }
+        case .apps: AppsView(withAutostart: true)
+        case .autostart: AppsView(withAutostart: true, startTab: "auto")
+        default: classicPage
+        }
+    }
+
+    @ViewBuilder var classicPage: some View {
         switch m.view {
         case .smart: SmartView()
         case .clean: CleanView()
@@ -151,24 +174,26 @@ struct Sidebar: View {
 
             SunMoonToggle()
 
-            ForEach(Section.allCases) { s in
+            let classic = m.settings.classicMenu
+            ForEach(classic ? Section.allCases : Section.compact) { s in
+                let on = classic ? m.view == s : m.view.parent == s
                 Button { m.go(s) } label: {
                     HStack(spacing: 12) {
                         Bub(symbol: s.symbol, colors: s.colors)
-                        Text(s.title).font(.system(size: 14, weight: m.view == s ? .semibold : .regular))
+                        Text(s.title).font(.system(size: 14, weight: on ? .semibold : .regular))
                         Spacer()
                     }
-                    .foregroundStyle(m.view == s || hover == s ? T.tx : T.mut)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .foregroundStyle(on || hover == s ? T.tx : T.mut)
+                    .padding(.horizontal, 12).padding(.vertical, classic ? 8 : 10)
                     .background {
-                        if m.view == s {
+                        if on {
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(LinearGradient(colors: [T.g1, T.g2], startPoint: .topLeading, endPoint: .bottomTrailing))
                                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(T.gb.opacity(0.6)))
                                 .shadow(color: T.sh, radius: 10, y: 6)
                         }
                     }
-                    .offset(x: hover == s && m.view != s ? 3 : 0)
+                    .offset(x: hover == s && !on ? 3 : 0)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -176,9 +201,15 @@ struct Sidebar: View {
             }
             Spacer()
             VStack(alignment: .leading, spacing: 12) {
-                Button { withAnimation(.easeInOut(duration: 0.3)) { theme = theme == "dark" ? "light" : "dark" } } label: {
-                    Label(theme == "dark" ? "Светлая тема" : "Тёмная тема", systemImage: "circle.lefthalf.filled")
-                }.pill(.plain, .sm)
+                HStack(spacing: 8) {
+                    Button { withAnimation(.easeInOut(duration: 0.3)) { theme = theme == "dark" ? "light" : "dark" } } label: {
+                        Label(theme == "dark" ? "Светлая тема" : "Тёмная тема", systemImage: "circle.lefthalf.filled")
+                    }.pill(.plain, .sm)
+                    if !classic {
+                        Button { m.go(.settings) } label: { Image(systemName: "gearshape.fill") }
+                            .pill(m.view == .settings ? .blue : .plain, .sm).help("Настройки")
+                    }
+                }
                 Text("Ничего не удаляется без подтверждения. Удалённое попадает в Корзину, его можно вернуть.")
                     .font(.system(size: 12)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
                 Text("Murr \(VERSION)").font(.system(size: 11)).foregroundStyle(T.mut.opacity(0.7))
