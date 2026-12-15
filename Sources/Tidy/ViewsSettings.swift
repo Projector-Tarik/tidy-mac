@@ -1,4 +1,4 @@
-// Tidy — раздел «Настройки» и иконка в строке меню.
+// Murr — раздел «Настройки» и иконка в строке меню.
 import SwiftUI
 import AppKit
 
@@ -34,10 +34,9 @@ struct MenuContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "sparkle").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.hex(0x06101f))
-                    .frame(width: 26, height: 26)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(LinearGradient(colors: [T.ac, T.ac2], startPoint: .topLeading, endPoint: .bottomTrailing)))
-                Text("Tidy").font(.system(size: 16, weight: .bold))
+                Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high)
+                    .frame(width: 32, height: 32)
+                Text("Murr").font(.system(size: 16, weight: .bold))
                 Spacer()
             }
             if let d = m.disk {
@@ -59,11 +58,11 @@ struct MenuContent: View {
                 }.font(.system(size: 12.5))
             }
             Divider()
-            Button { open(.smart) } label: { Label("Открыть Tidy", systemImage: "macwindow") }.buttonStyle(.plain)
+            Button { open(.smart) } label: { Label("Открыть Murr", systemImage: "macwindow") }.buttonStyle(.plain)
             Button { open(.smart); if !m.scanned { m.runSmart() } } label: { Label("Умный скан", systemImage: "sparkles") }.buttonStyle(.plain)
             Button { open(.settings) } label: { Label("Настройки", systemImage: "gearshape") }.buttonStyle(.plain)
             Divider()
-            Button { NSApp.terminate(nil) } label: { Label("Выйти из Tidy", systemImage: "power") }.buttonStyle(.plain)
+            Button { NSApp.terminate(nil) } label: { Label("Выйти из Murr", systemImage: "power") }.buttonStyle(.plain)
         }
         .padding(16)
         .frame(width: 290)
@@ -122,7 +121,7 @@ struct SettingsView: View {
     var menuCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHead(title: "Иконка в строке меню")
-            row("Показывать Tidy в строке меню", "Значок вверху экрана рядом с часами: свободное место, заряд и кто больше всех нагружает Мак. Когда включено, Tidy продолжает работать там после закрытия окна.", $m.settings.menuBar) {
+            row("Показывать Murr в строке меню", "Значок вверху экрана рядом с часами: свободное место, заряд и кто больше всех нагружает Мак. Когда включено, Murr продолжает работать там после закрытия окна.", $m.settings.menuBar) {
                 if m.settings.menuBar {
                     Picker("Что показывать", selection: $m.settings.menuStyle) {
                         Text("Котик").tag("icon")
@@ -147,7 +146,7 @@ struct SettingsView: View {
             row("Программа сильно садит батарею", "Например: «Chrome сильно разряжает батарею за последний час». Нужна включённая история в разделе Батарея.", $m.settings.notifyBattery) {
                 if m.settings.notifyBattery && !batteryAgent {
                     HStack {
-                        Text("История батареи выключена — без неё Tidy не видит, кто разряжал батарею.").font(.system(size: 12)).foregroundStyle(T.amb)
+                        Text("История батареи выключена — без неё Murr не видит, кто разряжал батарею.").font(.system(size: 12)).foregroundStyle(T.amb)
                         Button("Включить") {
                             Task {
                                 let r = await bg { Battery.agentEnable() }
@@ -163,7 +162,7 @@ struct SettingsView: View {
                 .font(.system(size: 12)).foregroundStyle(T.mut).padding(.top, 10).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button("Проверить уведомление") { Task { await bg { notify("Tidy", "Уведомления работают ✓") } } }.pill(.plain, .sm)
+                Button("Проверить уведомление") { Task { await bg { notify("Murr", "Уведомления работают ✓") } } }.pill(.plain, .sm)
             }.padding(.top, 6)
         }.card().padding(.bottom, 16)
     }
@@ -191,7 +190,7 @@ struct SettingsView: View {
     var autoCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHead(title: "Автоочистка", note: m.settings.autoOn ? "следующая: " + Helper.nextRunText(m.settings) : "")
-            row("Чистить автоматически", "Tidy сам уберёт выбранное по расписанию, даже если окно закрыто. Всё уходит в Корзину и возвращается. Важное и кэши открытых программ не трогаются никогда.", $m.settings.autoOn) {
+            row("Чистить автоматически", "Murr сам уберёт выбранное по расписанию, даже если окно закрыто. Всё уходит в Корзину и возвращается. Важное и кэши открытых программ не трогаются никогда.", $m.settings.autoOn) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 14) {
                         Picker("", selection: $m.settings.autoWeekly) {
@@ -249,7 +248,7 @@ struct SettingsView: View {
     var updateCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHead(title: "Обновления")
-            row("Обновлять Tidy автоматически", "Раз в день Tidy смотрит, есть ли новая версия, скачивает её и ставит, когда закроешь программу. Тот же переключатель (солнышко и месяц) есть над разделами слева.", $m.settings.autoUpdate)
+            row("Обновлять Murr автоматически", "Раз в день Murr смотрит, есть ли новая версия, скачивает её и ставит, когда закроешь программу. Тот же переключатель (солнышко и месяц) есть над разделами слева.", $m.settings.autoUpdate)
             UpdateStatus().padding(.top, 10)
         }.card().padding(.bottom, 16)
     }
@@ -262,7 +261,7 @@ struct SettingsView: View {
             KV(k: "Полный доступ к диску", v: m.fda ? "есть" : "нет")
             HStack {
                 Spacer()
-                Button("Открыть папку данных Tidy") { NSWorkspace.shared.open(URL(fileURLWithPath: APP_DIR)) }.pill(.plain, .sm)
+                Button("Открыть папку данных Murr") { NSWorkspace.shared.open(URL(fileURLWithPath: APP_DIR)) }.pill(.plain, .sm)
             }.padding(.top, 6)
         }.card()
     }

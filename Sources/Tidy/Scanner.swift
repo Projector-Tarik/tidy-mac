@@ -1,5 +1,5 @@
-// Tidy — поиск мусора, приложений, остатков удалённых программ, моделей ИИ и тяжёлых папок.
-// Логика перенесена из Tidy 2.4 (Python) без изменений по смыслу.
+// Murr — поиск мусора, приложений, остатков удалённых программ, моделей ИИ и тяжёлых папок.
+// Логика перенесена из Murr 2.4 (Python) без изменений по смыслу.
 import Foundation
 import CoreServices
 
@@ -610,7 +610,7 @@ enum Scanner {
         let trash = HOME + "/.Trash"
         let readable = (try? FileManager.default.contentsOfDirectory(atPath: trash)) != nil
         reg("trash", "Корзина", "Очищается через Finder, удаляется навсегда."
-            + (readable ? "" : " Размер не виден: дай Tidy полный доступ к диску."),
+            + (readable ? "" : " Размер не виден: дай Murr полный доступ к диску."),
             "🗑️", [], readable ? duKB(trash) : nil, false, mode: "finder")
         return cats
     }

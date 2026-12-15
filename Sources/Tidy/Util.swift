@@ -1,4 +1,4 @@
-// Tidy — общие утилиты: запуск команд, размеры папок, форматирование, пути.
+// Murr — общие утилиты: запуск команд, размеры папок, форматирование, пути.
 import Foundation
 import AppKit
 
@@ -244,7 +244,7 @@ func rawFreeKB() -> Int {
     return (v?.volumeAvailableCapacity ?? 0) / 1024
 }
 
-/// Есть ли у Tidy «Полный доступ к диску». Без него macOS прячет часть папок и Корзину.
+/// Есть ли у Murr «Полный доступ к диску». Без него macOS прячет часть папок и Корзину.
 func hasFullDiskAccess() -> Bool {
     let probes = ["/Library/Application Support/com.apple.TCC/TCC.db", HOME + "/Library/Safari/Bookmarks.plist"]
     for p in probes where FileManager.default.fileExists(atPath: p) {

@@ -1,4 +1,4 @@
-// Tidy — стиль «Liquid Glass»: цвета, стеклянные карточки, кнопки-пилюли, фон с цветными пятнами.
+// Murr — стиль «Liquid Glass»: цвета, стеклянные карточки, кнопки-пилюли, фон с цветными пятнами.
 import SwiftUI
 import AppKit
 
@@ -57,7 +57,7 @@ struct Blobs: View {
             }
         }
         .ignoresSafeArea()
-        // Пятна плавают только пока Tidy на переднем плане: так окно почти не тратит процессор в фоне.
+        // Пятна плавают только пока Murr на переднем плане: так окно почти не тратит процессор в фоне.
         .onAppear { if NSApp.isActive { start() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in start() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in

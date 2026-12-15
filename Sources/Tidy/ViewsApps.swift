@@ -1,4 +1,4 @@
-// Tidy — разделы «Приложения», «Где место», «Модели ИИ».
+// Murr — разделы «Приложения», «Где место», «Модели ИИ».
 import SwiftUI
 import AppKit
 
@@ -101,7 +101,7 @@ struct AppsView: View {
         if !imp.isEmpty { d.warns.append("Помечено «важно»: " + imp.map { $0.title }.joined(separator: ", ") + ". " + imp[0].risk.text + " Удаляй, только если точно уверен.") }
         if chosen.contains(where: { !$0.high && $0.risk.level != .important }) { d.warns.append("Среди выбранного есть пометка «проверь»: данные могли понадобиться.") }
         if chosen.contains(where: { $0.entries.contains { $0.admin } }) { d.warns.append("Для части файлов macOS попросит пароль.") }
-        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Место освободится после очистки Корзины.")
+        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Место освободится после очистки Корзины.")
         m.confirm(d)
     }
 
@@ -155,7 +155,7 @@ struct AppsView: View {
         d.notes.append(a.related.isEmpty ? "Связанных данных не найдено."
                        : "Найдено связанных папок: \(a.related.count). Сними переключатели у того, что хочешь оставить.")
         if a.admin { d.warns.append("macOS попросит пароль.") }
-        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Перед удалением закрой само приложение.")
+        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Перед удалением закрой само приложение.")
         m.confirm(d)
     }
 }
@@ -249,7 +249,7 @@ struct ModelsView: View {
 
     func delete(_ chosen: [ModelFile]) {
         m.confirm(Dialog(title: "Переместить в Корзину?", lines: chosen.map { $0.path },
-                         notes: ["Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Место освободится после очистки Корзины."],
+                         notes: ["Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Место освободится после очистки Корзины."],
                          ok: "В Корзину", danger: true) { _ in
             Task {
                 let r = await m.remove(chosen.map { $0.path }, source: "Модели ИИ")
@@ -269,7 +269,7 @@ struct InstallersTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let L = m.installers, !m.installersLoading {
-                Text("Скачанные установщики (.dmg, .pkg, архивы с программами, установщики macOS). После установки они просто занимают место. Ничего не выбрано заранее: удали лишнее или нажми «Оставить», чтобы Tidy больше его не предлагал.")
+                Text("Скачанные установщики (.dmg, .pkg, архивы с программами, установщики macOS). После установки они просто занимают место. Ничего не выбрано заранее: удали лишнее или нажми «Оставить», чтобы Murr больше его не предлагал.")
                     .foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true).padding(.bottom, 14)
                 VStack(alignment: .leading, spacing: 0) {
                     if L.isEmpty { Empty(text: "Установочных файлов не нашлось ✓") }
@@ -335,7 +335,7 @@ struct InstallersTab: View {
         let notInst = chosen.filter { !$0.installed }
         if !notInst.isEmpty { d.warns.append("Для части файлов не нашлось установленного приложения: " + notInst.prefix(3).map { baseName($0.path) }.joined(separator: ", ") + (notInst.count > 3 ? " и ещё \(notInst.count - 3)" : "") + ". Убедись, что они не нужны.") }
         if chosen.contains(where: { $0.risk.level == .important }) { d.warns.append("Среди выбранного есть помеченное «важно».") }
-        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy.")
+        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr.")
         m.confirm(d)
     }
 }

@@ -1,7 +1,8 @@
-// Tidy — настройки, фоновый помощник (уведомления и автоочистка).
+// Murr — настройки, фоновый помощник (уведомления и автоочистка).
 // Настройки лежат в ~/.tidy/settings.json, чтобы их видел и фоновый помощник.
-// Помощник — LaunchAgent local.tidy.helper: раз в 15 минут запускает Tidy с ключом --tick (без окна).
+// Помощник — LaunchAgent local.tidy.helper: раз в 15 минут запускает Murr с ключом --tick (без окна).
 import Foundation
+import UserNotifications
 
 struct TidySettings: Codable, Equatable {
     // строка меню
@@ -74,7 +75,9 @@ func saveJSON<T: Encodable>(_ v: T, _ path: String) {
 }
 
 /// Системное уведомление macOS.
+/// Уведомление от имени Murr (с иконкой приложения). Если macOS не дала разрешение — запасной путь через osascript.
 func notify(_ title: String, _ text: String) {
+    if Notify.send(title, text) { return }
     _ = osa("on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv) sound name \"default\"\nend run", [title, text], timeout: 20)
 }
 
@@ -100,7 +103,7 @@ enum Helper {
         }
         guard let exe = Bundle.main.executablePath else { return "Не найден путь к программе." }
         if exe.contains("/AppTranslocation/") {
-            return "Перетащи Tidy в «Программы» и запусти оттуда: из Загрузок macOS не даёт ставить фоновые задачи."
+            return "Перетащи Murr в «Программы» и запусти оттуда: из Загрузок macOS не даёт ставить фоновые задачи."
         }
         let pl: [String: Any] = [
             "Label": label, "ProgramArguments": [exe, "--tick"], "StartInterval": 900, "RunAtLoad": false,
@@ -218,7 +221,7 @@ enum Helper {
         if s.notifyLowDisk {
             let freeGB = diskInfo().freeKB / 1_048_576
             if freeGB < s.lowDiskGB && now - st.lastLowDisk > 12 * 3600 {
-                notify("Tidy: мало места", "На диске осталось \(freeGB) ГБ. Открой Tidy → Умный скан, чтобы освободить место.")
+                notify("Murr: мало места", "На диске осталось \(freeGB) ГБ. Открой Murr → Умный скан, чтобы освободить место.")
                 st.lastLowDisk = now
             }
         }
@@ -230,7 +233,7 @@ enum Helper {
                 for (n, e) in sum {
                     let avg = e / Double(S.count)
                     if avg >= 20 && now - (st.hogNotified[n] ?? 0) > 6 * 3600 {
-                        notify("Tidy: батарея", "\(n) сильно разряжает батарею: средняя «энергия» \(Int(avg)) за последний час. Если не нужен — закрой его.")
+                        notify("Murr: батарея", "\(n) сильно разряжает батарею: средняя «энергия» \(Int(avg)) за последний час. Если не нужен — закрой его.")
                         st.hogNotified[n] = now
                     }
                 }
@@ -240,8 +243,49 @@ enum Helper {
             st.lastAuto = now
             st.save()   // сразу, чтобы второй запуск не начал очистку параллельно
             let r = autoclean(s)
-            if s.notifyReport { notify("Tidy: автоочистка", reportText(r) + (r.trashed > 0 ? " Вернуть можно в Tidy → Корзина." : "")) }
+            if s.notifyReport { notify("Murr: автоочистка", reportText(r) + (r.trashed > 0 ? " Вернуть можно в Murr → Корзина." : "")) }
         }
         st.save()
+    }
+}
+
+enum Notify {
+    final class Delegate: NSObject, UNUserNotificationCenterDelegate {
+        // показывать уведомление, даже когда окно Murr открыто
+        func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+            completionHandler([.banner, .sound])
+        }
+    }
+    static let delegate = Delegate()
+
+    /// Вызывается при запуске окна: спрашиваем разрешение один раз.
+    static func setup() {
+        let c = UNUserNotificationCenter.current()
+        c.delegate = delegate
+        c.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    static func send(_ title: String, _ text: String) -> Bool {
+        let c = UNUserNotificationCenter.current()
+        let sem = DispatchSemaphore(value: 0)
+        var ok = false
+        c.getNotificationSettings { s in
+            ok = s.authorizationStatus == .authorized || s.authorizationStatus == .provisional
+            sem.signal()
+        }
+        guard sem.wait(timeout: .now() + 3) == .success, ok else { return false }
+        let ct = UNMutableNotificationContent()
+        ct.title = title
+        ct.body = text
+        ct.sound = .default
+        var sent = false
+        let sem2 = DispatchSemaphore(value: 0)
+        c.add(UNNotificationRequest(identifier: UUID().uuidString, content: ct, trigger: nil)) { err in
+            sent = err == nil
+            sem2.signal()
+        }
+        _ = sem2.wait(timeout: .now() + 5)
+        return sent
     }
 }

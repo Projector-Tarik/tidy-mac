@@ -1,5 +1,5 @@
-// Tidy — самообновление из выпусков (Releases) на GitHub.
-// Tidy раз в сутки смотрит последний выпуск, скачивает Tidy-ВЕРСИЯ.zip, распаковывает и проверяет его,
+// Murr — самообновление из выпусков (Releases) на GitHub.
+// Murr раз в сутки смотрит последний выпуск, скачивает Murr-ВЕРСИЯ.zip, распаковывает и проверяет его,
 // а подменяет себя при выходе (или сразу, если нажать «Перезапустить»).
 import Foundation
 import AppKit
@@ -37,20 +37,27 @@ enum Updater {
         return false
     }
 
+    /// Самая новая версия среди выпусков (сами сравниваем номера: «Latest» на GitHub можно случайно не отметить).
     static func latest() async throws -> Release? {
-        guard !repo.hasPrefix("__"), let url = URL(string: "https://api.github.com/repos/\(repo)/releases/latest") else { return nil }
+        guard !repo.hasPrefix("__"), let url = URL(string: "https://api.github.com/repos/\(repo)/releases?per_page=20") else { return nil }
         var rq = URLRequest(url: url, timeoutInterval: 30)
+        rq.cachePolicy = .reloadIgnoringLocalCacheData
         rq.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         rq.setValue("Tidy-updater", forHTTPHeaderField: "User-Agent")
         let (data, resp) = try await URLSession.shared.data(for: rq)
         if (resp as? HTTPURLResponse)?.statusCode == 404 { return nil }
-        guard let j = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let tag = j["tag_name"] as? String,
-              let assets = j["assets"] as? [[String: Any]],
-              let zip = assets.first(where: { (($0["name"] as? String) ?? "").hasSuffix(".zip") }),
-              let s = zip["browser_download_url"] as? String, let u = URL(string: s) else { return nil }
-        let v = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
-        return Release(version: v, zipURL: u, notes: (j["body"] as? String) ?? "")
+        guard let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        var best: Release?
+        for j in list {
+            if (j["draft"] as? Bool) == true || (j["prerelease"] as? Bool) == true { continue }
+            guard let tag = j["tag_name"] as? String,
+                  let assets = j["assets"] as? [[String: Any]],
+                  let zip = assets.first(where: { (($0["name"] as? String) ?? "").hasSuffix(".zip") }),
+                  let s = zip["browser_download_url"] as? String, let u = URL(string: s) else { continue }
+            let v = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+            if best == nil || newer(v, than: best!.version) { best = Release(version: v, zipURL: u, notes: (j["body"] as? String) ?? "") }
+        }
+        return best
     }
 
     /// Скачать и распаковать. Возвращает путь к проверенному Tidy.app.
@@ -63,10 +70,11 @@ enum Updater {
         try fm.moveItem(at: tmp, to: URL(fileURLWithPath: zip))
         let x = runFull(["/usr/bin/ditto", "-x", "-k", zip, dir], timeout: 120)
         try? fm.removeItem(atPath: zip)
-        let app = dir + "/Tidy.app"
+        // в архиве Murr.app (или Tidy.app у переходного выпуска)
+        let app = ["Murr.app", "Tidy.app"].map { dir + "/" + $0 }.first(where: { isDir($0) }) ?? dir + "/Murr.app"
         guard x.code == 0, isDir(app) else { throw UpdErr("не получилось распаковать обновление") }
         let info = readPlist(app + "/Contents/Info.plist")
-        guard info["CFBundleIdentifier"] as? String == "local.tidy.app" else { throw UpdErr("в архиве не Tidy") }
+        guard info["CFBundleIdentifier"] as? String == "local.tidy.app" else { throw UpdErr("в архиве не Murr") }
         guard (info["CFBundleShortVersionString"] as? String) == r.version else { throw UpdErr("версия в архиве не совпадает") }
         guard runFull(["/usr/bin/codesign", "--verify", "--deep", app], timeout: 60).code == 0 else { throw UpdErr("архив повреждён") }
         _ = runFull(["/usr/bin/xattr", "-dr", "com.apple.quarantine", app], timeout: 30)
@@ -78,7 +86,7 @@ enum Updater {
         return target.hasSuffix(".app") && writable(dirName(target)) && writable(target)
     }
 
-    /// Запускает маленький скрипт: он ждёт, пока Tidy закроется, ставит новую версию и (если нужно) открывает её.
+    /// Запускает маленький скрипт: он ждёт, пока Murr закроется, ставит новую версию и (если нужно) открывает её.
     static func install(_ newApp: String, relaunch: Bool) {
         let script = """
         while kill -0 "$1" 2>/dev/null; do sleep 0.3; done
@@ -113,7 +121,7 @@ final class UpdateStore: ObservableObject {
 
     var readyVersion: String? { if case .ready(let v) = st { return v } else { return nil } }
 
-    /// Фоновая проверка раз в сутки, пока Tidy открыт (окно или строка меню).
+    /// Фоновая проверка раз в сутки, пока Murr открыт (окно или строка меню).
     func start(_ auto: @escaping () -> Bool) {
         guard !started else { return }
         started = true
@@ -141,7 +149,7 @@ final class UpdateStore: ObservableObject {
             let app = try await Updater.download(r)
             Updater.pending.set(app)
             st = .ready(r.version)
-            if !manual { notify("Tidy: есть обновление", "Версия \(r.version) скачана и установится, когда закроешь Tidy. Или нажми «Перезапустить» в окне Tidy.") }
+            if !manual { let v = r.version; Task.detached { notify("Murr: есть обновление", "Версия \(v) скачана и установится, когда закроешь Murr. Или нажми «Перезапустить» в окне Murr.") } }
         } catch {
             st = manual ? .failed(error.localizedDescription) : .idle
         }
@@ -149,7 +157,7 @@ final class UpdateStore: ObservableObject {
 
     func restartNow() {
         guard let app = Updater.pending.get() else { return }
-        guard Updater.canReplace() else { st = .failed("нет прав менять Tidy в этой папке. Перетащи новую версию вручную."); return }
+        guard Updater.canReplace() else { st = .failed("нет прав менять Murr в этой папке. Перетащи новую версию вручную."); return }
         Updater.pending.set(nil)
         Updater.install(app, relaunch: true)
         NSApp.terminate(nil)
@@ -200,7 +208,7 @@ struct SunMoonToggle: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(on ? "Tidy сам скачивает новые версии и ставит их при закрытии" : "Tidy не проверяет обновления сам")
+            .help(on ? "Murr сам скачивает новые версии и ставит их при закрытии" : "Murr не проверяет обновления сам")
 
             if let v = u.readyVersion {
                 Button { u.restartNow() } label: {

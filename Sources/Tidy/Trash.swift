@@ -1,6 +1,6 @@
-// Tidy — Корзина и журнал удалений.
-// Всё, что выбирает пользователь, Tidy не стирает, а перемещает в Корзину macOS.
-// Каждое перемещение пишется в журнал ~/.tidy/trash_log.json (тот же формат, что в Tidy 2.3–2.4),
+// Murr — Корзина и журнал удалений.
+// Всё, что выбирает пользователь, Murr не стирает, а перемещает в Корзину macOS.
+// Каждое перемещение пишется в журнал ~/.tidy/trash_log.json (тот же формат, что в Murr 2.3–2.4),
 // откуда файл можно вернуть на исходное место.
 import Foundation
 
@@ -36,7 +36,7 @@ struct TrashEntry: Codable, Identifiable, Hashable {
         is_dir = (try? c.decode(Bool.self, forKey: .is_dir)) ?? false
         if let i = try? c.decode(Int.self, forKey: .size_kb) { size_kb = i }
         else { size_kb = Int((try? c.decode(Double.self, forKey: .size_kb)) ?? 0) }
-        source = (try? c.decode(String.self, forKey: .source)) ?? "Tidy"
+        source = (try? c.decode(String.self, forKey: .source)) ?? "Murr"
         deleted_at = (try? c.decode(Double.self, forKey: .deleted_at)) ?? 0
         status = (try? c.decode(String.self, forKey: .status)) ?? "in_trash"
         changed_at = try? c.decodeIfPresent(Double.self, forKey: .changed_at)
@@ -106,7 +106,7 @@ enum TrashLog {
     static func reason(_ code: String, _ msg: String) -> String {
         let code = code.trimmingCharacters(in: .whitespacesAndNewlines)
         if code == "-1743" || msg.contains("-1743") {
-            return "macOS не разрешил Tidy управлять Finder. Разреши в Системных настройках → Конфиденциальность и безопасность → Автоматизация → Finder."
+            return "macOS не разрешил Murr управлять Finder. Разреши в Системных настройках → Конфиденциальность и безопасность → Автоматизация → Finder."
         }
         if code == "-128" || msg.contains("-128") { return "Отменено (не введён пароль)." }
         let m = msg.trimmingCharacters(in: .whitespacesAndNewlines)

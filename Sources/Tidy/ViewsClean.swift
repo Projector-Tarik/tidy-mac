@@ -1,4 +1,4 @@
-// Tidy — разделы «Умный скан» и «Очистка».
+// Murr — разделы «Умный скан» и «Очистка».
 import SwiftUI
 import AppKit
 
@@ -116,7 +116,7 @@ struct SmartView: View {
         let B = m.bigFiles ?? []
         VStack(alignment: .leading, spacing: 0) {
             SectionHead(title: "Большие и давно не открытые файлы", note: B.isEmpty ? "" : "\(B.count) шт. · \(hs(B.reduce(0) { $0 + $1.sizeKB }))")
-            Text("Файлы от 500 МБ в твоей папке и то, что лежит в Загрузках больше полугода. Ничего не выбрано: реши сам, что удалить, а что оставить. «Оставить» — и Tidy больше не будет его предлагать.")
+            Text("Файлы от 500 МБ в твоей папке и то, что лежит в Загрузках больше полугода. Ничего не выбрано: реши сам, что удалить, а что оставить. «Оставить» — и Murr больше не будет его предлагать.")
                 .font(.system(size: 12.5)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6)
             if B.isEmpty { Empty(text: "Ничего крупного и забытого не нашлось ✓") }
             ForEach(B) { f in
@@ -162,7 +162,7 @@ struct SmartView: View {
         }
         let imp = chosen.filter { $0.risk.level == .important }
         if !imp.isEmpty { d.warns.append("Среди выбранного есть помеченное «важно»: " + imp.map { baseName($0.path) }.joined(separator: ", ") + ".") }
-        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Место освободится после очистки Корзины.")
+        d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Место освободится после очистки Корзины.")
         m.confirm(d)
     }
 
@@ -182,7 +182,7 @@ struct SmartView: View {
         let def = j.filter { $0.isDefault }
         m.confirm(Dialog(title: "Очистить мусор?",
                          notes: [def.map { $0.title }.joined(separator: ", "),
-                                 "Кэши и логи уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Место освободится после очистки Корзины.",
+                                 "Кэши и логи уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Место освободится после очистки Корзины.",
                                  ".DS_Store удаляются сразу: Finder создаст их заново."],
                          ok: "Очистить") { _ in
             Task { await m.clean(ids: def.map { $0.id }) }
@@ -305,9 +305,9 @@ struct CleanView: View {
                            + (risky.count > 4 ? " и ещё \(risky.count - 4)" : "") + ". Убедись, что это точно не нужно.")
         }
         if trash {
-            d.warns.append("Корзина будет очищена навсегда, вместе с тем, что Tidy туда перенёс. Вернуть это будет нельзя.")
+            d.warns.append("Корзина будет очищена навсегда, вместе с тем, что Murr туда перенёс. Вернуть это будет нельзя.")
         } else {
-            d.notes.append("Выбранное уйдёт в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy. Место освободится после очистки Корзины.")
+            d.notes.append("Выбранное уйдёт в Корзину macOS. Вернуть можно в разделе «Корзина» Murr. Место освободится после очистки Корзины.")
             d.notes.append(".DS_Store удаляются сразу: Finder создаст их заново.")
         }
         m.confirm(d)

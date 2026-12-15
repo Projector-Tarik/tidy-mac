@@ -1,4 +1,4 @@
-// Tidy — раздел «Батарея»: Сейчас / История / Здоровье.
+// Murr — раздел «Батарея»: Сейчас / История / Здоровье.
 import SwiftUI
 import Charts
 
@@ -65,7 +65,7 @@ struct AgentCard: View {
                         .font(.system(size: 12)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(promo ? "Включи историю, чтобы видеть, что разряжало батарею" : "Записывать историю в фоне").fontWeight(.semibold)
-                    Text("macOS не хранит, какие программы нагружали батарею. Tidy может раз в \(agent.every / 60) мин делать короткий замер (заряд, потребление, 8 самых прожорливых программ) и хранить его \(agent.keepDays) дней в ~/.tidy/battery. Это маленький фоновый процесс, сам замер занимает пару секунд. Выключается здесь же.")
+                    Text("macOS не хранит, какие программы нагружали батарею. Murr может раз в \(agent.every / 60) мин делать короткий замер (заряд, потребление, 8 самых прожорливых программ) и хранить его \(agent.keepDays) дней в ~/.tidy/battery. Это маленький фоновый процесс, сам замер занимает пару секунд. Выключается здесь же.")
                         .font(.system(size: 12)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -467,7 +467,7 @@ struct BattHealth: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(mp.map { "\($0)%" } ?? "—").font(.system(size: 34, weight: .bold))
-                Text("максимальная ёмкость от новой" + (b.maxFromMacOS ? "" : " (расчёт Tidy)")).foregroundStyle(T.mut)
+                Text("максимальная ёмкость от новой" + (b.maxFromMacOS ? "" : " (расчёт Murr)")).foregroundStyle(T.mut)
                 Spacer(minLength: 6)
                 Bar(frac: Double(mp ?? 0) / 100)
             }.padding(22).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).glass()
@@ -496,7 +496,7 @@ struct BattHealth: View {
 
         if trend.count > 1, let a = trend.first, let z = trend.last {
             VStack(alignment: .leading, spacing: 6) {
-                SectionHead(title: "Как меняется", note: "по записям Tidy с " + dayName(a.day).lowercased())
+                SectionHead(title: "Как меняется", note: "по записям Murr с " + dayName(a.day).lowercased())
                 Text("Ёмкость (расчёт): \(fmt1(a.hp))% → \(fmt1(z.hp))%" + ((a.cyc != nil && z.cyc != nil) ? " · циклов: \(a.cyc!) → \(z.cyc!) (+\(z.cyc! - a.cyc!))" : "") + ".")
                     .foregroundStyle(T.mut)
                 if let ac = a.cyc, let zc = z.cyc, zc > ac {

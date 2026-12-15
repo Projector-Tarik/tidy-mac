@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ru</string>
 	<key>CFBundleDisplayName</key>
-	<string>Tidy</string>
+	<string>Murr</string>
 	<key>CFBundleName</key>
-	<string>Tidy</string>
+	<string>Murr</string>
 	<key>CFBundleExecutable</key>
-	<string>Tidy</string>
+	<string>Murr</string>
 	<key>CFBundleIconFile</key>
-	<string>Tidy</string>
+	<string>Murr</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.tidy.app</string>
 	<key>CFBundlePackageType</key>
@@ -27,8 +27,8 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Tidy просит Finder переместить файлы в Корзину, вернуть их обратно или очистить Корзину.</string>
+	<string>Murr просит Finder переместить файлы в Корзину, вернуть их обратно или очистить Корзину.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Tidy ищет одинаковые и похожие снимки в медиатеке «Фото», чтобы ты мог убрать лишние копии. Фото никуда не отправляются.</string>
+	<string>Murr ищет одинаковые и похожие снимки в медиатеке «Фото», чтобы ты мог убрать лишние копии. Фото никуда не отправляются.</string>
 </dict>
 </plist>

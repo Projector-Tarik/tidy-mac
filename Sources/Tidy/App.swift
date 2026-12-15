@@ -1,4 +1,4 @@
-// Tidy — точка входа, окно, боковое меню, уведомления и окна подтверждения.
+// Murr — точка входа, окно, боковое меню, уведомления и окна подтверждения.
 import SwiftUI
 import AppKit
 
@@ -15,14 +15,34 @@ struct Entry {
             Helper.tick()
             return
         }
+        // переход Tidy → Murr: программа сама переименовывает Tidy.app в Murr.app и перезапускается
+        if Rename.relocateIfNeeded() { exit(0) }
         TidyApp.main()
     }
 }
 
+enum Rename {
+    static func relocateIfNeeded() -> Bool {
+        let cur = Bundle.main.bundlePath
+        guard (cur as NSString).lastPathComponent == "Tidy.app" else { return false }
+        let dst = dirName(cur) + "/Murr.app"
+        let fm = FileManager.default
+        guard !fm.fileExists(atPath: dst), writable(dirName(cur)), !cur.contains("/AppTranslocation/") else { return false }
+        do { try fm.moveItem(atPath: cur, toPath: dst) } catch { return false }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        p.arguments = ["-n", dst]
+        do { try p.run() } catch { return false }
+        p.waitUntilExit()
+        return true
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    // если включена иконка в строке меню, после закрытия окна Tidy остаётся работать там
+    // если включена иконка в строке меню, после закрытия окна Murr остаётся работать там
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !TidySettings.load().menuBar }
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Notify.setup()
         DispatchQueue.global(qos: .utility).async { Battery.migrateAgentIfNeeded() }
     }
 }
@@ -31,7 +51,7 @@ struct TidyApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppModel()
     var body: some Scene {
-        Window("Tidy", id: "main") {
+        Window("Murr", id: "main") {
             RootView()
                 .environmentObject(model)
                 .frame(minWidth: 1040, minHeight: 700)
@@ -122,11 +142,9 @@ struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 11) {
-                Image(systemName: "sparkle").font(.system(size: 16, weight: .bold)).foregroundStyle(Color.hex(0x06101f))
-                    .frame(width: 34, height: 34)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(LinearGradient(colors: [T.ac, T.ac2], startPoint: .topLeading, endPoint: .bottomTrailing)))
-                    .shadow(color: Color.hex(0x4d9bff, 0.5), radius: 9, y: 6)
-                Text("Tidy").font(.system(size: 21, weight: .bold))
+                Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high)
+                    .frame(width: 44, height: 44)
+                Text("Murr").font(.system(size: 21, weight: .bold))
             }
             .padding(.horizontal, 10).padding(.top, 22).padding(.bottom, 16)
 
@@ -162,7 +180,7 @@ struct Sidebar: View {
                 }.pill(.plain, .sm)
                 Text("Ничего не удаляется без подтверждения. Удалённое попадает в Корзину, его можно вернуть.")
                     .font(.system(size: 12)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
-                Text("Tidy \(VERSION)").font(.system(size: 11)).foregroundStyle(T.mut.opacity(0.7))
+                Text("Murr \(VERSION)").font(.system(size: 11)).foregroundStyle(T.mut.opacity(0.7))
             }.padding(.horizontal, 6)
         }
         .padding(.horizontal, 14).padding(.vertical, 22)
@@ -179,8 +197,8 @@ struct FDABanner: View {
             HStack(spacing: 14) {
                 Image(systemName: "lock.shield").font(.system(size: 22)).foregroundStyle(T.amb)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Дай Tidy полный доступ к диску").fontWeight(.semibold)
-                    Text("Без него macOS прячет часть папок и Корзину, и Tidy найдёт не всё. Настройки → Конфиденциальность и безопасность → Полный доступ к диску → включи Tidy. Потом перезапусти Tidy.")
+                    Text("Дай Murr полный доступ к диску").fontWeight(.semibold)
+                    Text("Без него macOS прячет часть папок и Корзину, и Murr найдёт не всё. Настройки → Конфиденциальность и безопасность → Полный доступ к диску → включи Murr. Потом перезапусти Murr.")
                         .font(.system(size: 12.5)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()

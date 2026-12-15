@@ -1,4 +1,4 @@
-// Tidy — раздел «Корзина»: что Tidy переместил в Корзину, возврат на место, история.
+// Murr — раздел «Корзина»: что Murr переместил в Корзину, возврат на место, история.
 import SwiftUI
 
 struct TrashView: View {
@@ -8,7 +8,7 @@ struct TrashView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title: "Корзина", sub: "Всё, что удаляет Tidy, сначала попадает в Корзину macOS. Здесь видно, что и когда удалено, и любой пункт можно вернуть туда, откуда он был удалён.")
+            PageTitle(title: "Корзина", sub: "Всё, что удаляет Murr, сначала попадает в Корзину macOS. Здесь видно, что и когда удалено, и любой пункт можно вернуть туда, откуда он был удалён.")
             Seg(items: [("in", "В Корзине"), ("hist", "История")], sel: $tab)
             if let all = m.trash { content(all) } else { Spin(text: "Читаю журнал удалений…").card() }
         }
@@ -22,12 +22,12 @@ struct TrashView: View {
                      : all.filter { $0.status != "in_trash" }
         if live {
             HStack(spacing: 16) {
-                Stat(big: "\(L.count)", label: "объектов от Tidy лежит в Корзине", bigSize: 34)
+                Stat(big: "\(L.count)", label: "объектов от Murr лежит в Корзине", bigSize: 34)
                 Stat(big: hs(L.reduce(0) { $0 + $1.size_kb }), label: "займут место, пока Корзина не очищена", bigSize: 34)
             }.fixedSize(horizontal: false, vertical: true).padding(.bottom, 16)
         }
         if L.isEmpty {
-            Empty(text: live ? "Tidy пока ничего не перемещал в Корзину ✓" : "История пуста").card()
+            Empty(text: live ? "Murr пока ничего не перемещал в Корзину ✓" : "История пуста").card()
             if live {
                 HStack { Spacer(); Button("Очистить Корзину") { askEmpty() }.pill(.red) }.padding(.top, 18)
             }
@@ -105,7 +105,7 @@ struct TrashView: View {
 
     func askEmpty() {
         m.confirm(Dialog(title: "Очистить Корзину навсегда?",
-                         warns: ["Finder удалит всё содержимое Корзины, не только то, что перенёс Tidy. Вернуть это будет нельзя."],
+                         warns: ["Finder удалит всё содержимое Корзины, не только то, что перенёс Murr. Вернуть это будет нельзя."],
                          ok: "Очистить навсегда", danger: true) { _ in
             Task { await m.emptyTrash(); sel.removeAll() }
         })

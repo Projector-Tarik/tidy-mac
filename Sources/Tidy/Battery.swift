@@ -1,7 +1,7 @@
-// Tidy — Батарея: состояние (IOKit), здоровье (system_profiler), кто нагружает (top), история (фоновый агент).
-// Истории нагрузки по приложениям macOS обычному пользователю не отдаёт, поэтому Tidy по согласию ставит
+// Murr — Батарея: состояние (IOKit), здоровье (system_profiler), кто нагружает (top), история (фоновый агент).
+// Истории нагрузки по приложениям macOS обычному пользователю не отдаёт, поэтому Murr по согласию ставит
 // фоновый агент (LaunchAgent): раз в 5 минут он пишет короткую запись в ~/.tidy/battery/ДАТА.jsonl.
-// Формат записей тот же, что в Tidy 2.4, поэтому уже собранная история сохраняется.
+// Формат записей тот же, что в Murr 2.4, поэтому уже собранная история сохраняется.
 import Foundation
 import IOKit
 
@@ -291,7 +291,7 @@ enum Battery {
         }.sorted { $0.e > $1.e }
     }
 
-    // MARK: фоновая запись (вызывается агентом: Tidy --battery-sample)
+    // MARK: фоновая запись (вызывается агентом: Murr --battery-sample)
     static func takeSample() {
         let b = now(full: false)
         let apps = energyTop(seconds: 2, n: 25).filter { $0.e >= 0.5 }.prefix(8)
@@ -391,7 +391,7 @@ enum Battery {
         return agentStatus()
     }
 
-    /// При запуске Tidy: обновляем копию агента и переводим старый агент (Python из Tidy 2.4) на новую программу.
+    /// При запуске Murr: обновляем копию агента и переводим старый агент (Python из Murr 2.4) на новую программу.
     static func migrateAgentIfNeeded() {
         guard FileManager.default.fileExists(atPath: plistPath) else { return }
         let args = readPlist(plistPath)["ProgramArguments"] as? [String] ?? []
@@ -439,7 +439,7 @@ enum Battery {
         let pm = allPm.filter { $0.t >= since && $0.t < firstOwn - 600 }
         var raw: [(Double, Int, Bool, Bool)] = pm.map { ($0.t, $0.pct, $0.ac, true) }
         raw += S.compactMap { r in (r.bat == true && r.pct != nil) ? (Double(r.t), r.pct!, r.ac ?? false, false) : nil }
-        // разбиваем линию на отрезки: разрыв во времени (Мак спал) или смена источника (журнал macOS → записи Tidy)
+        // разбиваем линию на отрезки: разрыв во времени (Мак спал) или смена источника (журнал macOS → записи Murr)
         var series: [SeriesPoint] = []
         var seg = 0
         for (i, p) in raw.enumerated() {

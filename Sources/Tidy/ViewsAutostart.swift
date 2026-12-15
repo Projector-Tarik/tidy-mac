@@ -1,4 +1,4 @@
-// Tidy — раздел «Автозапуск».
+// Murr — раздел «Автозапуск».
 import SwiftUI
 
 struct AutostartView: View {

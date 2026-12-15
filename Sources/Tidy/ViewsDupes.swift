@@ -1,4 +1,4 @@
-// Tidy — раздел «Дубликаты фото».
+// Murr — раздел «Дубликаты фото».
 import SwiftUI
 import AppKit
 
@@ -8,7 +8,7 @@ struct DupesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title: "Дубликаты фото", sub: "Одинаковые и очень похожие снимки. Лучшую копию в каждой группе Tidy советует оставить, остальные можно убрать.")
+            PageTitle(title: "Дубликаты фото", sub: "Одинаковые и очень похожие снимки. Лучшую копию в каждой группе Murr советует оставить, остальные можно убрать.")
             Seg(items: [("files", "Фото в папках"), ("photos", "Медиатека «Фото»")], sel: $s.mode)
             intro
             if s.busy {
@@ -32,7 +32,7 @@ struct DupesView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(s.mode == "photos" ? "Медиатека приложения «Фото»" : "Изображения, Рабочий стол, Загрузки, Документы").fontWeight(.semibold)
                 Text(s.mode == "photos"
-                     ? "Tidy попросит доступ к фото. Удаление идёт через само приложение «Фото»: macOS спросит подтверждение, снимки попадут в альбом «Недавно удалённые» и 30 дней их можно вернуть. Фото, которые лежат только в iCloud, не скачиваются."
+                     ? "Murr попросит доступ к фото. Удаление идёт через само приложение «Фото»: macOS спросит подтверждение, снимки попадут в альбом «Недавно удалённые» и 30 дней их можно вернуть. Фото, которые лежат только в iCloud, не скачиваются."
                      : "Точные копии находятся по содержимому файла, похожие по уменьшенной картинке. Удалённое уходит в Корзину, вернуть можно в разделе «Корзина».")
                     .font(.system(size: 12.5)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true)
             }
@@ -44,7 +44,7 @@ struct DupesView: View {
 
     var denied: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Warn(text: "Нет доступа к медиатеке «Фото». Открой Настройки → Конфиденциальность и безопасность → Фото и включи Tidy, потом нажми «Найти дубликаты» ещё раз.")
+            Warn(text: "Нет доступа к медиатеке «Фото». Открой Настройки → Конфиденциальность и безопасность → Фото и включи Murr, потом нажми «Найти дубликаты» ещё раз.")
             Button("Открыть настройки") { Dupes.openPhotosPrivacy() }.pill(.blue, .sm)
         }.card().padding(.bottom, 16)
     }
@@ -96,7 +96,7 @@ struct DupesView: View {
                     s.drop(ids.subtracting(r.failed), mode: mode)
                 }
             }
-            d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Tidy.")
+            d.notes.append("Файлы уйдут в Корзину macOS. Вернуть можно в разделе «Корзина» Murr.")
         }
         if !wholeGroups.isEmpty {
             d.warns.append("В \(wholeGroups.count) групп(е) отмечены все снимки: ни одной копии не останется.")
