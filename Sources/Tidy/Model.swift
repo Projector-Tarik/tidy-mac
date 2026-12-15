@@ -2,7 +2,7 @@
 import SwiftUI
 
 enum Section: String, CaseIterable, Identifiable {
-    case smart, clean, apps, dupes, autostart, space, models, batt, trash, settings
+    case smart, clean, apps, dupes, messengers, autostart, space, models, batt, trash, settings
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -10,6 +10,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .clean: return "Очистка"
         case .apps: return "Приложения"
         case .dupes: return "Дубликаты фото"
+        case .messengers: return "Мессенджеры"
         case .autostart: return "Автозапуск"
         case .space: return "Где место"
         case .models: return "Модели ИИ"
@@ -24,6 +25,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .clean: return "wand.and.stars"
         case .apps: return "square.grid.2x2.fill"
         case .dupes: return "photo.on.rectangle.angled"
+        case .messengers: return "bubble.left.and.bubble.right.fill"
         case .autostart: return "power"
         case .space: return "chart.pie.fill"
         case .models: return "cpu"
@@ -38,6 +40,7 @@ enum Section: String, CaseIterable, Identifiable {
         case .clean: return [.hex(0x3fd2c0), .hex(0x2f9bff)]
         case .apps: return [.hex(0xff8a5c), .hex(0xff4f8b)]
         case .dupes: return [.hex(0xff7eb3), .hex(0xb36bff)]
+        case .messengers: return [.hex(0x5ee0a0), .hex(0x1fb6ff)]
         case .autostart: return [.hex(0x5ee0ff), .hex(0x3a7bff)]
         case .space: return [.hex(0xffc14d), .hex(0xff8a3d)]
         case .models: return [.hex(0xb07bff), .hex(0x6a5cff)]
@@ -87,6 +90,8 @@ final class AppModel: ObservableObject {
     @Published var excl: Set<String> = []
 
     @Published var left: [LeftGroup]?
+    @Published var messengers: [MsgApp]?
+    @Published var messengersLoading = false
     @Published var apps: [AppItem]?
     @Published var appsLoading = false
     @Published var appsMsg = "Ищу приложения и их данные…"
@@ -224,22 +229,24 @@ final class AppModel: ObservableObject {
         running = true; pct = 1; msg = "Начинаю…"
         let prog: Progress = { m, p in Task { @MainActor in self.msg = m; self.pct = max(self.pct, p) } }
         Task {
-            let r = await bg { () -> ([JunkCat], [LeftGroup], [AppItem], [ModelFile], [BigFile]) in
+            let r = await bg { () -> ([JunkCat], [LeftGroup], [AppItem], [ModelFile], [BigFile], [MsgApp]) in
                 prog("Ищу мусор…", 2)
                 let junk = Scanner.scanCategories()
                 let idx = Scanner.getIndex(prog)
                 prog("Определяю остатки удалённых программ…", 72)
-                let left = Scanner.buildLeftovers(idx)
+                let left = Scanner.buildLeftovers(idx) + Messengers.oldVersions(idx.apps)
                 let apps = Scanner.buildApps(idx, prog)
                 prog("Ищу модели ИИ…", 92)
                 let models = Scanner.findModels()
                 prog("Ищу большие и давно не открытые файлы…", 95)
                 let big = Scanner.findBigOld()
+                prog("Смотрю мессенджеры…", 97)
+                let msg = Messengers.scan()
                 prog("Готово", 100)
-                return (junk, left, apps, models, big)
+                return (junk, left, apps, models, big, msg)
             }
             excl.removeAll()
-            setJunk(r.0); left = r.1; apps = r.2; models = r.3; bigFiles = r.4
+            setJunk(r.0); left = r.1; apps = r.2; models = r.3; bigFiles = r.4; messengers = r.5
             await loadDisk()
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { scanned = true; running = false }
         }
@@ -247,7 +254,7 @@ final class AppModel: ObservableObject {
 
     func resetSmart() {
         scanned = false; running = false; pct = 0; msg = ""
-        junk = nil; left = nil; apps = nil; models = nil; bigFiles = nil
+        junk = nil; left = nil; apps = nil; models = nil; bigFiles = nil; messengers = nil
     }
 
     func loadInstallers(force: Bool = false) async {
@@ -268,6 +275,19 @@ final class AppModel: ObservableObject {
         withAnimation { bigFiles = (bigFiles ?? []).filter { !paths.contains($0.path) } }
     }
 
+    // MARK: мессенджеры
+    func loadMessengers(force: Bool = false) async {
+        if messengersLoading || (messengers != nil && !force) { return }
+        messengersLoading = true
+        messengers = await bg { Messengers.scan() }
+        messengersLoading = false
+    }
+
+    func keepMsgFiles(_ paths: [String]) {
+        Protect.addKeep(paths)
+        withAnimation { messengers = messengers?.map { var a = $0; a.files.removeAll { paths.contains($0.path) }; return a } }
+    }
+
     // MARK: приложения
     func loadApps(force: Bool = false) async {
         if appsLoading || (apps != nil && !force) { return }
@@ -276,7 +296,7 @@ final class AppModel: ObservableObject {
         let prog: Progress = { m, p in Task { @MainActor in self.appsMsg = "\(m) \(p)%" } }
         let r = await bg { () -> ([LeftGroup], [AppItem]) in
             let idx = Scanner.getIndex(prog)
-            return (Scanner.buildLeftovers(idx), Scanner.buildApps(idx, prog))
+            return (Scanner.buildLeftovers(idx) + Messengers.oldVersions(idx.apps), Scanner.buildApps(idx, prog))
         }
         left = r.0; apps = r.1
         appsLoading = false

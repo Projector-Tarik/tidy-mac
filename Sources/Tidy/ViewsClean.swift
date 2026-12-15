@@ -88,13 +88,17 @@ struct SmartView: View {
 
     var results: some View {
         let lt = (m.left ?? []).reduce(0) { $0 + $1.sizeKB }
+        let oldN = (m.left ?? []).filter { $0.old }.count
+        let msgKB = (m.messengers ?? []).reduce(0) { $0 + $1.totalKB }
+        let msgFiles = (m.messengers ?? []).reduce(0) { $0 + $1.files.count }
         let mt = (m.models ?? []).reduce(0) { $0 + $1.sizeKB }
         let jt = m.junkTotal
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(title: "Готово к уборке", sub: "Вот что нашлось. Ничего не удалено, пока ты не подтвердишь.")
             HStack(alignment: .top, spacing: 16) {
                 statCard(.clean, hs(jt), "Мусор: кэши, логи, .DS_Store", "Смотреть →")
-                statCard(.apps, hs(lt), "Остатки удалённых программ: \((m.left ?? []).count) шт.", "Разобрать →")
+                statCard(.apps, hs(lt), "Остатки программ: \((m.left ?? []).count) шт." + (oldN > 0 ? ", из них от старых версий: \(oldN)" : ""), "Разобрать →")
+                statCard(.messengers, hs(msgKB), "Мессенджеры" + (msgFiles > 0 ? ", крупных файлов: \(msgFiles)" : ""), "Смотреть →")
                 statCard(.models, hs(mt), "Модели ИИ: \((m.models ?? []).count) файл(ов)", "Смотреть →")
             }
             .fixedSize(horizontal: false, vertical: true)

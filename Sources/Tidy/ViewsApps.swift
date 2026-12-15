@@ -31,7 +31,22 @@ struct AppsView: View {
 
     // MARK: остатки
     @ViewBuilder var leftovers: some View {
-        let L = m.left ?? []
+        let L = (m.left ?? []).filter { !$0.old }
+        let O = (m.left ?? []).filter { $0.old }
+        if !O.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionHead(title: "От старых версий", note: hs(O.reduce(0) { $0 + $1.sizeKB }))
+                Text("Программа установлена, но рядом остались данные её прошлой версии (например, Telegram из App Store, когда стоит Telegram с сайта). Новая версия их не видит и сама не почистит. Перед удалением закрой программу и проверь, что в ней всё на месте.")
+                    .font(.system(size: 12.5)).foregroundStyle(T.mut).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6)
+                ForEach(O) { g in groupRow(g) }
+                let chosenO = O.filter { sel.contains($0.key) }
+                HStack {
+                    Text(chosenO.isEmpty ? "Отметь, что удалить" : "Выбрано: \(chosenO.count) · \(hs(chosenO.reduce(0) { $0 + $1.sizeKB }))").foregroundStyle(T.mut)
+                    Spacer()
+                    Button { deleteLeft(chosenO) } label: { BigButtonLabel(text: "Удалить") }.pill(.red, .big).disabled(chosenO.isEmpty)
+                }.padding(.top, 18)
+            }.card().padding(.bottom, 16)
+        }
         if L.isEmpty {
             Empty(text: "Остатков не найдено ✓").card()
         } else {
@@ -62,8 +77,10 @@ struct AppsView: View {
                         Text(g.title).fontWeight(.semibold).lineLimit(1).foregroundStyle(g.risk.level == .important ? T.red : T.tx)
                         if g.risk.level == .important { RiskTag(risk: g.risk) }
                         else { Tag(text: g.high ? "надёжно" : "проверь", kind: g.high ? .hi : .lo) }
+                        if g.old { Tag(text: "старая версия", kind: .lo) }
                     }
-                    Text("\(g.entries.count) папок · \(g.reason)").font(.system(size: 12)).foregroundStyle(T.mut)
+                    Text(g.old ? g.reason : "\(g.entries.count) папок · \(g.reason)").font(.system(size: 12)).foregroundStyle(T.mut)
+                        .fixedSize(horizontal: false, vertical: true)
                     RiskLine(risk: g.risk)
                 }
                 Spacer()

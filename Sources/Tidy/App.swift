@@ -125,6 +125,7 @@ struct RootView: View {
         case .clean: CleanView()
         case .apps: AppsView()
         case .dupes: DupesView()
+        case .messengers: MessengersView()
         case .autostart: AutostartView()
         case .space: SpaceView()
         case .models: ModelsView()

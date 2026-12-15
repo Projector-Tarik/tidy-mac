@@ -46,6 +46,7 @@ struct LeftGroup: Identifiable {
     var days: Int
     var entries: [PathItem]
     var risk: RiskNote = .none
+    var old = false           // данные старой версии установленной программы
     var id: String { key }
 }
 
