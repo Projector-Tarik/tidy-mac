@@ -11,6 +11,12 @@ OUT=build
 APP="$OUT/Murr.app"
 MIN=13.0
 
+# SDK 27.x (Command Line Tools 27.3, декабрь 2026) ломает сборку: «plugin for module 'SwiftUIMacros' not found».
+# Поэтому берём проверенный SDK 26.5, если он есть. Другой SDK: SDKROOT=/путь/к/sdk ./build.sh
+PINNED_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+if [ -z "${SDKROOT:-}" ] && [ -d "$PINNED_SDK" ]; then export SDKROOT="$PINNED_SDK"; fi
+echo "→ SDK: ${SDKROOT:-по умолчанию}"
+
 rm -rf "$OUT"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
