@@ -198,6 +198,8 @@ enum Dupes {
             }
             groups.append(DupeGroup(kind: .similar, items: sorted.map { item($0, info[$0].2) }))
         }
+        // найденные файлы разрешаем удалять: Scanner.remove берёт в Корзину только пути из результатов сканирования
+        for g in groups { for it in g.items { Scanner.allow(it.id, it.sizeKB) } }
         return groups.sorted { ($0.kind == .exact ? 0 : 1, -$0.extraKB) < ($1.kind == .exact ? 0 : 1, -$1.extraKB) }
     }
 
